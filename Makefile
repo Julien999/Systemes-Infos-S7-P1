@@ -1,5 +1,5 @@
-CC      = gcc
-CFLAGS  = -Wall -Wextra -pthread -O0
+CC		= gcc
+CFLAGS	= -Wall -Wextra -O0 -pthread
 
 # --- Part 1 ---
 PART1_DIR   = src/part1
@@ -53,3 +53,4 @@ test: all
 
 clean:
 	rm -f $(ALL_BINS)
+	rm -rf results

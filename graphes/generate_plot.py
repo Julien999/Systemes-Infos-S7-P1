@@ -3,9 +3,9 @@ import matplotlib.pyplot as plt
  
 # (fichier csv, titre du graphique, fichier image)
 PROGRAMMES = [
-    ("../part1/philosophes.csv", "Problème des philosophes", "philosophes.png"),
-    ("../part1/producer_consumer.csv", "Producteurs / consommateurs", "producer_consumer.png"),
-    ("../part1/reader_writer.csv", "Lecteurs / écrivains", "reader_writer.png"),
+    ("results/philosophes.csv", "Problème des philosophes", "results/philosophes.pdf"),
+    ("results/producer_consumer.csv", "Producteurs / consommateurs", "results/producer_consumer.pdf"),
+    ("results/reader_writer.csv", "Lecteurs / écrivains", "results/reader_writer.pdf"),
 ]
  
 for csv_file, titre, image in PROGRAMMES:

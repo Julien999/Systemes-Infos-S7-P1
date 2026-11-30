@@ -17,8 +17,6 @@ echo "=== Benchmark (partie 1) ==="
 make test
  
 echo "=== Graphiques (partie 1) ==="
-(cd src/graphes && python3 generate_plot.py)
+python3 graphes/generate_plot.py
 
-make clean
- 
 echo "Terminé."

@@ -4,9 +4,12 @@ cd "$(dirname "$0")" || exit 1
 MAKEFILE_DIR="../.."
 TEMP="current_mesure.txt"
  
-PHILOSOPHES_CSV="philosophes.csv"
-PRODCONS_CSV="producer_consumer.csv"
-READWRITE_CSV="reader_writer.csv"
+RESULTS_DIR="../../results"
+mkdir -p "$RESULTS_DIR"
+
+PHILOSOPHES_CSV="$RESULTS_DIR/philosophes.csv"
+PRODCONS_CSV="$RESULTS_DIR/producer_consumer.csv"
+READWRITE_CSV="$RESULTS_DIR/reader_writer.csv"
  
 # Compile via le Makefile 
 if [ ! -x ./philosophes ] || [ ! -x ./producer_consumer ] || [ ! -x ./reader_writer ]; then
