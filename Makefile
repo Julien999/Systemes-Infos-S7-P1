@@ -52,6 +52,7 @@ $(COMPARE_TATAS_BIN): src/part2/compare_lock.c $(TATAS_DIR)/tatas.h $(TAS_DIR)/t
 # --- Benchmarks ---
 test: all
 	./$(PART1_DIR)/benchmark_part1.sh
+	bash ./$(TAS_DIR)/benchmark_tas.sh
 	bash ./$(TATAS_DIR)/benchmark_tatas.sh
 	bash ./src/part2/benchmark_compare_lock.sh
 

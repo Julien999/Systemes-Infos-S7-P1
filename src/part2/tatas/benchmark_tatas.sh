@@ -17,7 +17,10 @@ measure_program() {
     local half=$((total / 2))
     local line="$total"
 
-    for _ in 1 2 3 4 5; do
+    printf 'TATAS %-22s %2d threads:' "$(basename "$binary")" "$total"
+    local run
+    for run in 1 2 3 4 5; do
+        printf ' %d/5' "$run"
         case "$mode" in
             single)
                 /usr/bin/time -f %e -o "$TEMP" "$binary" "$total" >/dev/null
@@ -32,32 +35,20 @@ measure_program() {
         esac
         line="${line},$(tr -d '\n' < "$TEMP")"
     done
+    printf '\n'
     printf '%s\n' "$line" >> "$csv"
 }
 
-for implementation in tas tatas; do
-    case "$implementation" in
-        tas)
-            program_dir="$ROOT/src/part2/tas"
-            suffix="_tas"
-            ;;
-        tatas)
-            program_dir="$ROOT/src/part2/tatas"
-            suffix="_tatas"
-            ;;
-    esac
+for program in philosophes producer_consumer reader_writer; do
+    printf 'threads,run1,run2,run3,run4,run5\n' \
+        > "$RESULTS_DIR/${program}_tatas.csv"
+done
 
-    for program in philosophes producer_consumer reader_writer; do
-        csv="$RESULTS_DIR/${program}${suffix}.csv"
-        printf 'threads,run1,run2,run3,run4,run5\n' > "$csv"
-    done
-
-    for total in 2 4 8 16 32; do
-        measure_program "$RESULTS_DIR/philosophes${suffix}.csv" \
-            "$program_dir/philosophes${suffix}" "$total" single
-        measure_program "$RESULTS_DIR/producer_consumer${suffix}.csv" \
-            "$program_dir/producer_consumer${suffix}" "$total" pair
-        measure_program "$RESULTS_DIR/reader_writer${suffix}.csv" \
-            "$program_dir/reader_writer${suffix}" "$total" pair
-    done
+for total in 2 4 8 16 32; do
+    measure_program "$RESULTS_DIR/philosophes_tatas.csv" \
+        "$ROOT/src/part2/tatas/philosophes_tatas" "$total" single
+    measure_program "$RESULTS_DIR/producer_consumer_tatas.csv" \
+        "$ROOT/src/part2/tatas/producer_consumer_tatas" "$total" pair
+    measure_program "$RESULTS_DIR/reader_writer_tatas.csv" \
+        "$ROOT/src/part2/tatas/reader_writer_tatas" "$total" pair
 done

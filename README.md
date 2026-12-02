@@ -1,5 +1,13 @@
 # Systemes-Infos-S7-P1
 
+Le virtualenv local n'est pas nécessaire pour compiler ou lancer les expériences
+et ne doit pas être inclus dans la soumission. Le Python système doit disposer
+de Pandas et Matplotlib pour le script de graphiques. Sous Debian/Ubuntu :
+
+```sh
+sudo apt install python3-pandas python3-matplotlib
+```
+
 `make` compile les programmes POSIX, TAS et TATAS. `make test` exécute cinq
 mesures pour chaque configuration et produit les CSV dans `results/`.
 `./experiments.sh` enchaîne la compilation, les mesures et la génération des

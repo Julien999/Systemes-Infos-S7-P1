@@ -1,21 +1,21 @@
 #!/usr/bin/bash
-set -e
+set -euo pipefail
 cd "$(dirname "$0")"
- 
-for venv in venv ../venv; do
-	if [ -f "$venv/bin/activate" ]; then
-		source "$venv/bin/activate"
-		break
-	fi
-done
- 
+
+if ! python3 -c 'import pandas; import matplotlib.pyplot' >/dev/null 2>&1; then
+	echo "Pandas et Matplotlib sont requis pour générer les graphiques." >&2
+	echo "Debian/Ubuntu : sudo apt install python3-pandas python3-matplotlib" >&2
+	echo "Ou avec pip : python3 -m pip install --user pandas matplotlib" >&2
+	exit 1
+fi
+
 echo "=== Compilation ==="
 make clean
 make all
- 
+
 echo "=== Benchmarks (POSIX, TAS et TATAS) ==="
 make test
- 
+
 echo "=== Graphiques (parties 1 et 2) ==="
 python3 graphes/generate_plot.py
 
