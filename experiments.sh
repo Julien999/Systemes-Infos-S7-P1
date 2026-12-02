@@ -13,10 +13,10 @@ echo "=== Compilation ==="
 make clean
 make all
  
-echo "=== Benchmark (partie 1) ==="
+echo "=== Benchmarks (POSIX, TAS et TATAS) ==="
 make test
  
-echo "=== Graphiques (partie 1) ==="
+echo "=== Graphiques (parties 1 et 2) ==="
 python3 graphes/generate_plot.py
 
 echo "Terminé."

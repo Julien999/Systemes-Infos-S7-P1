@@ -1,11 +1,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
+#ifdef USE_TATAS
+#include "tatas/tatas.h"
+#define lock_acquire tatas_lock
+#define lock_release tatas_unlock
+#else
 #include "tas/tas.h"
+#define lock_acquire tas_lock
+#define lock_release tas_unlock
+#endif
 
 #define TOTAL_CS 32768   // Nombre total de sections critiques, quel que soit N
 
-volatile int verrou = 0; // Verrou TAS partagé (0 = libre)
+volatile int verrou = 0; // Verrou partagé (0 = libre)
 long compteur = 0;       // Sert uniquement à vérifier l'exclusion mutuelle
 int nb_threads;
 
@@ -18,10 +26,10 @@ void *worker(void *arg)
 
     for (int i = 0; i < n; i++)
     {
-        tas_lock(&verrou);
+        lock_acquire(&verrou);
         for (int j = 0; j < 10000; j++);   // Section critique simulée
         compteur++;
-        tas_unlock(&verrou);
+        lock_release(&verrou);
         // Pas d'attente entre deux tentatives d'accès
     }
     return NULL;
