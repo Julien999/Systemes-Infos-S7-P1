@@ -1,0 +1,5 @@
+# Fichiers générés par les benchmarks
+*.csv
+*.png
+
+results/
