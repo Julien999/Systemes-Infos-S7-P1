@@ -31,7 +31,7 @@ measure() {
 	shift 2 # Ignore les deux premiers paramètres donnés à la fonction (le csv et le total de threads)
  
 	local line="$total"
-	for iter in {1..5}; do
+	for i in {1..5}; do
 		{ /usr/bin/time -f %e -o "$TEMP" "$@" ;} > /dev/null
 		line="$line,$(tr -d '\n' < $TEMP)"
 	done
