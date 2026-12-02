@@ -18,7 +18,7 @@ int writecount = 0;
 int *reads_per_reader;
 int *writes_per_writer;
 
-/* Simulation d'un accès à la base de données */
+// Simulation d'un accès à la base de données
 void db_access()
 {
     for (int i = 0; i < 10000; i++);
