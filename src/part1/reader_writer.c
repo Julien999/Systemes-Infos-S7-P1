@@ -166,7 +166,5 @@ int main(int argc, char *argv[])
     free(reads_per_reader);
     free(writes_per_writer);
 
-    printf("Toutes les lectures et écritures sont terminées.\n");
-
     return 0;
 }
