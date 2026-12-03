@@ -7,6 +7,8 @@
 #define BUFFER_SIZE 8
 #define TOTAL 131072
 
+static int buffer[BUFFER_SIZE];
+
 pthread_mutex_t mutex; // Protège l'accès exclusif au tampon
 sem_t empty; // Nombre de cases disponibles
 sem_t full; // Nombre de cases occupées
@@ -80,6 +82,7 @@ void *producer(void* arg)
 
         sem_wait(&empty); // Attend qu'une case soit disponible
         pthread_mutex_lock(&mutex); // Début de la section critique
+        buffer[in_index] = id;
         in_index = (in_index + 1) % BUFFER_SIZE; // Le modulo fait circuler l'indice dans le tampon
         pthread_mutex_unlock(&mutex); // Fin de la section critique
         sem_post(&full); // Signale qu'une case est occupée
@@ -95,6 +98,7 @@ void *consumer(void* arg)
     {
         sem_wait(&full); // Attend qu'une case soit occupée
         pthread_mutex_lock(&mutex); // Début de la section critique
+        int value = buffer[out_index]; // On utilise la valeur du buffer
         out_index = (out_index + 1) % BUFFER_SIZE;
         pthread_mutex_unlock(&mutex); // Fin de la section critique
         sem_post(&empty); // Signale qu'une case est libre

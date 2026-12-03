@@ -1,27 +1,22 @@
-# Compilateur
-CC		= gcc
-# Options du compilateur
-CFLAGS	= -Wall -Wextra -O0 -pthread
+# Commande de lancement
+COMMANDE	= gcc -Wall -Wextra -O0 -pthread -o $@ $<
 
 # Partie 1
-PART1_DIR   = src/part1
-PART1_SRCS  = $(PART1_DIR)/philosophes.c \
-              $(PART1_DIR)/producer_consumer.c \
-              $(PART1_DIR)/reader_writer.c
+PART1_SRCS  = src/part1/philosophes.c \
+              src/part1/producer_consumer.c \
+              src/part1/reader_writer.c
 PART1_BINS  = $(PART1_SRCS:.c=)
 
 # Partie 2 TAS
-TAS_DIR     = src/part2/tas
-TAS_SRCS    = $(TAS_DIR)/philosophes_tas.c \
-              $(TAS_DIR)/producer_consumer_tas.c \
-              $(TAS_DIR)/reader_writer_tas.c
+TAS_SRCS    = src/part2/tas/philosophes_tas.c \
+              src/part2/tas/producer_consumer_tas.c \
+              src/part2/tas/reader_writer_tas.c
 TAS_BINS    = $(TAS_SRCS:.c=)
 
 # Partie 2 TATAS
-TATAS_DIR   = src/part2/tatas
-TATAS_SRCS  = $(TATAS_DIR)/philosophes_tatas.c \
-              $(TATAS_DIR)/producer_consumer_tatas.c \
-              $(TATAS_DIR)/reader_writer_tatas.c
+TATAS_SRCS  = src/part2/tatas/philosophes_tatas.c \
+              src/part2/tatas/producer_consumer_tatas.c \
+              src/part2/tatas/reader_writer_tatas.c
 TATAS_BINS  = $(TATAS_SRCS:.c=)
 
 # Comparaison des verrous
@@ -38,25 +33,25 @@ ALL_BINS = $(PART1_BINS) $(TAS_BINS) $(TATAS_BINS) \
 all: $(ALL_BINS)
 
 $(PART1_BINS): %: %.c
-	$(CC) $(CFLAGS) -o $@ $<
+	$(COMMANDE)
 
-$(TATAS_BINS): %: %.c $(TATAS_DIR)/tatas.h $(TATAS_DIR)/sem_tatas.h
-	$(CC) $(CFLAGS) -o $@ $<
+$(TATAS_BINS): %: %.c src/part2/tatas/tatas.h src/part2/tatas/sem_tatas.h
+	$(COMMANDE)
 
-$(TAS_BINS): %: %.c $(TAS_DIR)/tas.h $(TAS_DIR)/sem_tas.h
-	$(CC) $(CFLAGS) -o $@ $<
+$(TAS_BINS): %: %.c src/part2/tas/tas.h src/part2/tas/sem_tas.h
+	$(COMMANDE)
 
-$(COMPARE_BIN): src/part2/compare_lock.c $(TAS_DIR)/tas.h
-	$(CC) $(CFLAGS) -o $@ $<
+$(COMPARE_BIN): src/part2/compare_lock.c src/part2/tas/tas.h
+	$(COMMANDE)
 
-$(COMPARE_TATAS_BIN): src/part2/compare_lock.c $(TATAS_DIR)/tatas.h $(TAS_DIR)/tas.h
-	$(CC) $(CFLAGS) -DUSE_TATAS -o $@ $<
+$(COMPARE_TATAS_BIN): src/part2/compare_lock.c src/part2/tatas/tatas.h src/part2/tas/tas.h
+	$(COMMANDE) -DUSE_TATAS
 
 # Tests de performance
 test: all
-	./$(PART1_DIR)/benchmark_part1.sh
-	bash ./$(TAS_DIR)/benchmark_tas.sh
-	bash ./$(TATAS_DIR)/benchmark_tatas.sh
+	./src/part1/benchmark_part1.sh
+	bash ./src/part2/tas/benchmark_tas.sh
+	bash ./src/part2/tatas/benchmark_tatas.sh
 	bash ./src/part2/benchmark_compare_lock.sh
 
 # Supprime les exécutables compilés et les résultats des tests

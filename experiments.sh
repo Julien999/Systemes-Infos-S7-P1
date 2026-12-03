@@ -11,10 +11,19 @@ fi
 
 echo "=== Compilation ==="
 make clean
-make all
+# make all
 
 echo "=== Benchmarks (POSIX, TAS et TATAS) ==="
 make test
+
+echo "=== Affichage des résultats CSV ==="
+for file in results/*.csv; do
+    if [ -f "$file" ]; then
+        echo "===== $file ====="
+        cat "$file"
+        echo ""
+    fi
+done
 
 echo "=== Graphiques (parties 1 et 2) ==="
 python3 graphes/generate_plot.py

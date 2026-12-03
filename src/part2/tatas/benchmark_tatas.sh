@@ -11,11 +11,6 @@ PHILOSOPHES_CSV="$RESULTS_DIR/philosophes_tatas.csv"
 PRODCONS_CSV="$RESULTS_DIR/producer_consumer_tatas.csv"
 READWRITE_CSV="$RESULTS_DIR/reader_writer_tatas.csv"
 
-# Compilation via le Makefile
-if [ ! -x ./philosophes_tatas ] || [ ! -x ./producer_consumer_tatas ] || [ ! -x ./reader_writer_tatas ]; then
-    make -C "$MAKEFILE_DIR" all -s
-fi
-
 # Fichiers de sortie
 header="threads"
 for i in {1..5}; do

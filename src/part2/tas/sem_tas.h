@@ -8,30 +8,30 @@ typedef struct {
     volatile int value;  // La valeur du count du sémaphore
 } sem_tas_t;
 
-static inline void sem_tas_init(sem_tas_t *sem, int value)
+static inline void sem_tas_init(sem_tas_t *semaphore, int value)
 {
-    sem->lock = 0; // Init à 0 pour dire qu'il est libre
-    sem->value = value;
+    semaphore->lock = 0; // Init à 0 pour dire qu'il est libre
+    semaphore->value = value;
 }
 
-static inline void sem_tas_wait(sem_tas_t *sem)
+static inline void sem_tas_wait(sem_tas_t *semaphore)
 {
     while (1) {
-        tas_lock(&sem->lock);
-        if (sem->value > 0) {
-            sem->value--;
-            tas_unlock(&sem->lock);
+        tas_lock(&semaphore->lock);
+        if (semaphore->value > 0) {
+            semaphore->value--;
+            tas_unlock(&semaphore->lock);
             return;
         }
-        tas_unlock(&sem->lock); // Rien n'est dispo donc on réessaie
+        tas_unlock(&semaphore->lock); // Rien n'est dispo donc on réessaie
     }
 }
 
-static inline void sem_tas_post(sem_tas_t *sem)
+static inline void sem_tas_post(sem_tas_t *semaphore)
 {
-    tas_lock(&sem->lock);
-    sem->value++;
-    tas_unlock(&sem->lock);
+    tas_lock(&semaphore->lock);
+    semaphore->value++;
+    tas_unlock(&semaphore->lock);
 }
 
 #endif
