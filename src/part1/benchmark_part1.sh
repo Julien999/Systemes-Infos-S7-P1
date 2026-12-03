@@ -11,7 +11,7 @@ PHILOSOPHES_CSV="$RESULTS_DIR/philosophes.csv"
 PRODCONS_CSV="$RESULTS_DIR/producer_consumer.csv"
 READWRITE_CSV="$RESULTS_DIR/reader_writer.csv"
  
-# Compile via le Makefile 
+# Compilation via le Makefile
 if [ ! -x ./philosophes ] || [ ! -x ./producer_consumer ] || [ ! -x ./reader_writer ]; then
 	make -C $MAKEFILE_DIR all -s || exit 1
 fi

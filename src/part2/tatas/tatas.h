@@ -7,9 +7,7 @@ static inline void tatas_lock(volatile int *verrou)
 {
     while (1)
     {
-        while (__atomic_load_n(verrou, __ATOMIC_RELAXED) != 0)
-        {
-        }
+        while (__atomic_load_n(verrou, __ATOMIC_RELAXED) != 0);
 
         if (tas_xchg(verrou, 1) == 0)
             return;

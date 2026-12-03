@@ -1,54 +1,53 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/bash
+cd "$(dirname "$0")" || exit 1
 
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-RESULTS_DIR="$ROOT/results"
-TEMP="$(mktemp)"
-trap 'rm -f "$TEMP"' EXIT
+MAKEFILE_DIR="../../.."
+TEMP="current_mesure.txt"
 
+RESULTS_DIR="../../../results"
 mkdir -p "$RESULTS_DIR"
-make -C "$ROOT" all -s
 
-measure_program() {
-    local csv="$1"
-    local binary="$2"
-    local total="$3"
-    local mode="$4"
-    local half=$((total / 2))
+PHILOSOPHES_CSV="$RESULTS_DIR/philosophes_tatas.csv"
+PRODCONS_CSV="$RESULTS_DIR/producer_consumer_tatas.csv"
+READWRITE_CSV="$RESULTS_DIR/reader_writer_tatas.csv"
+
+# Compilation via le Makefile
+if [ ! -x ./philosophes_tatas ] || [ ! -x ./producer_consumer_tatas ] || [ ! -x ./reader_writer_tatas ]; then
+    make -C "$MAKEFILE_DIR" all -s
+fi
+
+# Fichiers de sortie
+header="threads"
+for i in {1..5}; do
+    header="$header,run$i"
+done
+for csv in "$PHILOSOPHES_CSV" "$PRODCONS_CSV" "$READWRITE_CSV"; do
+    echo "$header" > "$csv"
+done
+
+measure() {
+    local csv=$1
+    local total=$2
+    shift 2 # Ignore les deux premiers paramètres donnés à la fonction (le csv et le total de threads)
+
     local line="$total"
-
-    printf 'TATAS %-22s %2d threads:' "$(basename "$binary")" "$total"
-    local run
-    for run in 1 2 3 4 5; do
-        printf ' %d/5' "$run"
-        case "$mode" in
-            single)
-                /usr/bin/time -f %e -o "$TEMP" "$binary" "$total" >/dev/null
-                ;;
-            pair)
-                /usr/bin/time -f %e -o "$TEMP" "$binary" "$half" "$half" >/dev/null
-                ;;
-            *)
-                printf 'Mode de mesure inconnu : %s\n' "$mode" >&2
-                return 1
-                ;;
-        esac
-        line="${line},$(tr -d '\n' < "$TEMP")"
+    for i in {1..5}; do
+        { /usr/bin/time -f %e -o "$TEMP" "$@"; } > /dev/null
+        line="$line,$(tr -d '\n' < "$TEMP")"
     done
-    printf '\n'
-    printf '%s\n' "$line" >> "$csv"
+    echo "$line" >> "$csv"
 }
 
-for program in philosophes producer_consumer reader_writer; do
-    printf 'threads,run1,run2,run3,run4,run5\n' \
-        > "$RESULTS_DIR/${program}_tatas.csv"
+for total in 2 4 8 16 32; do
+    half=$((total / 2))
+    echo "Threads totaux : $total"
+
+    # Philosophes
+    measure "$PHILOSOPHES_CSV" "$total" ./philosophes_tatas "$total"
+    # Producteurs/consommateurs
+    measure "$PRODCONS_CSV" "$total" ./producer_consumer_tatas "$half" "$half"
+    # Lecteurs/écrivains
+    measure "$READWRITE_CSV" "$total" ./reader_writer_tatas "$half" "$half"
 done
 
-for total in 2 4 8 16 32; do
-    measure_program "$RESULTS_DIR/philosophes_tatas.csv" \
-        "$ROOT/src/part2/tatas/philosophes_tatas" "$total" single
-    measure_program "$RESULTS_DIR/producer_consumer_tatas.csv" \
-        "$ROOT/src/part2/tatas/producer_consumer_tatas" "$total" pair
-    measure_program "$RESULTS_DIR/reader_writer_tatas.csv" \
-        "$ROOT/src/part2/tatas/reader_writer_tatas" "$total" pair
-done
+rm -f $TEMP

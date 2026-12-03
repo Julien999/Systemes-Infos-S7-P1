@@ -3,35 +3,38 @@
 
 #include "tas.h"
 
-typedef struct {
-    volatile int lock;   // Le verrou tas
-    volatile int value;  // La valeur du count du sémaphore
+typedef struct
+{
+    volatile int lock;   // Le verrou TAS
+    volatile int value;  // La valeur du compteur du sémaphore
 } sem_tas_t;
 
-static inline void sem_tas_init(sem_tas_t *s, int value)
+static inline void sem_tas_init(sem_tas_t *semaphore, int value)
 {
-    s->lock = 0;
-    s->value = value;
+    semaphore->lock = 0;
+    semaphore->value = value;
 }
 
-static inline void sem_tas_wait(sem_tas_t *s)
+static inline void sem_tas_wait(sem_tas_t *semaphore)
 {
-    while (1) {
-        tas_lock(&s->lock);
-        if (s->value > 0) {
-            s->value--;
-            tas_unlock(&s->lock);
+    while (1)
+    {
+        tas_lock(&semaphore->lock);
+        if (semaphore->value > 0)
+        {
+            semaphore->value--;
+            tas_unlock(&semaphore->lock);
             return;
         }
-        tas_unlock(&s->lock); // Rien n'est dispo donc on réessaie
+        tas_unlock(&semaphore->lock); // Aucune ressource n'est disponible : nouvelle tentative
     }
 }
 
-static inline void sem_tas_post(sem_tas_t *s)
+static inline void sem_tas_post(sem_tas_t *semaphore)
 {
-    tas_lock(&s->lock);
-    s->value++;
-    tas_unlock(&s->lock);
+    tas_lock(&semaphore->lock);
+    semaphore->value++;
+    tas_unlock(&semaphore->lock);
 }
 
 #endif

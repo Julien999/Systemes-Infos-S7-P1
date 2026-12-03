@@ -6,10 +6,7 @@
 #define NB_CYCLES 1000000
 
 int PHILOSOPHES;
-volatile int *baguettes;   // Un verrou TAS pour chaque baguettes
-
-void* philosophe (void* arg);
-void mange(int id);
+volatile int *baguettes; // Un verrou TAS par baguette
 
 void* philosophe (void* arg)
 {
@@ -17,17 +14,20 @@ void* philosophe (void* arg)
     int left = *id;
     int right = (left + 1) % PHILOSOPHES;
 
-    for (int i = 0; i < NB_CYCLES; i++) {
-        // philosophe pense
-        if(left<right) {
+    for (int i = 0; i < NB_CYCLES; i++)
+    {
+        // Le philosophe réfléchit
+        if(left<right)
+        {
             tas_lock(&baguettes[left]);
             tas_lock(&baguettes[right]);
         }
-        else {
+        else
+        {
             tas_lock(&baguettes[right]);
             tas_lock(&baguettes[left]);
         }
-        // philosophe mange
+        // Le philosophe mange
         tas_unlock(&baguettes[left]);
         tas_unlock(&baguettes[right]);
     }
@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
     }
 
     pthread_t *philosophes = malloc(PHILOSOPHES * sizeof(pthread_t));
-    baguettes = calloc(PHILOSOPHES, sizeof(int)); // Toutest les baguettes sont à 0 (libre) avec calloc
+    baguettes = calloc(PHILOSOPHES, sizeof(int)); // calloc initialise tous les verrous à 0 (libres)
     int *ids = malloc(PHILOSOPHES * sizeof(int));
 
     if (philosophes == NULL || baguettes == NULL || ids == NULL)
@@ -61,7 +61,8 @@ int main(int argc, char *argv[])
     }
 
     // Création des philosophes
-    for (int i = 0; i < PHILOSOPHES; i++) {
+    for (int i = 0; i < PHILOSOPHES; i++)
+    {
         ids[i] = i;
         pthread_create(&philosophes[i], NULL, philosophe, &ids[i]);
     }

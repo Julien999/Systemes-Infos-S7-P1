@@ -1,27 +1,35 @@
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <pthread.h>
 #include "tatas.h"
 
 #define NB_CYCLES 1000000
 
-static int nb_philosophes;
-static volatile int *baguettes;
+int PHILOSOPHES;
+volatile int *baguettes; // Un verrou TATAS par baguette
 
-static void *philosophe(void *arg)
+void* philosophe (void* arg)
 {
-    int id = *(int *)arg;
-    int left = id;
-    int right = (left + 1) % nb_philosophes;
+    int *id = (int *) arg;
+    int left = *id;
+    int right = (left + 1) % PHILOSOPHES;
 
     for (int i = 0; i < NB_CYCLES; i++)
     {
-        int first = left < right ? left : right;
-        int second = left < right ? right : left;
-        tatas_lock(&baguettes[first]);
-        tatas_lock(&baguettes[second]);
-        tatas_unlock(&baguettes[second]);
-        tatas_unlock(&baguettes[first]);
+        // Le philosophe réfléchit
+        if(left<right)
+        {
+            tatas_lock(&baguettes[left]);
+            tatas_lock(&baguettes[right]);
+        }
+        else
+        {
+            tatas_lock(&baguettes[right]);
+            tatas_lock(&baguettes[left]);
+        }
+        // Le philosophe mange
+        tatas_unlock(&baguettes[left]);
+        tatas_unlock(&baguettes[right]);
     }
     return NULL;
 }
@@ -34,40 +42,37 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    nb_philosophes = atoi(argv[1]);
-    if (nb_philosophes < 2)
+    PHILOSOPHES = atoi(argv[1]);
+
+    if (PHILOSOPHES < 2)
     {
         fprintf(stderr, "Le nombre de philosophes doit être supérieur ou égal à 2.\n");
         return EXIT_FAILURE;
     }
 
-    pthread_t *threads = malloc((size_t)nb_philosophes * sizeof(*threads));
-    int *ids = malloc((size_t)nb_philosophes * sizeof(*ids));
-    baguettes = calloc((size_t)nb_philosophes, sizeof(*baguettes));
-    if (threads == NULL || ids == NULL || baguettes == NULL)
+    pthread_t *philosophes = malloc(PHILOSOPHES * sizeof(pthread_t));
+    baguettes = calloc(PHILOSOPHES, sizeof(int)); // calloc initialise tous les verrous à 0 (libres)
+    int *ids = malloc(PHILOSOPHES * sizeof(int));
+
+    if (philosophes == NULL || baguettes == NULL || ids == NULL)
     {
-        perror("allocation");
-        free(threads);
-        free(ids);
-        free((void *)baguettes);
+        perror("alloc");
         return EXIT_FAILURE;
     }
 
-    for (int i = 0; i < nb_philosophes; i++)
+    // Création des philosophes
+    for (int i = 0; i < PHILOSOPHES; i++)
     {
         ids[i] = i;
-        if (pthread_create(&threads[i], NULL, philosophe, &ids[i]) != 0)
-        {
-            fprintf(stderr, "Échec de création du thread %d.\n", i);
-            return EXIT_FAILURE;
-        }
+        pthread_create(&philosophes[i], NULL, philosophe, &ids[i]);
     }
 
-    for (int i = 0; i < nb_philosophes; i++)
-        pthread_join(threads[i], NULL);
+    // Attente de la fin des threads
+    for (int i = 0; i < PHILOSOPHES; i++)
+        pthread_join(philosophes[i], NULL);
 
-    free((void *)baguettes);
+    free((void *) baguettes);
     free(ids);
-    free(threads);
+    free(philosophes);
     return EXIT_SUCCESS;
 }

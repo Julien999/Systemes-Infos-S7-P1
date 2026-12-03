@@ -6,7 +6,7 @@
 typedef struct
 {
     volatile int lock;
-    int value;
+    volatile int value;
 } sem_tatas_t;
 
 static inline void sem_tatas_init(sem_tatas_t *semaphore, int value)
@@ -17,7 +17,7 @@ static inline void sem_tatas_init(sem_tatas_t *semaphore, int value)
 
 static inline void sem_tatas_wait(sem_tatas_t *semaphore)
 {
-    for (;;)
+    while (1)
     {
         tatas_lock(&semaphore->lock);
         if (semaphore->value > 0)

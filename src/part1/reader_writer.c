@@ -166,5 +166,5 @@ int main(int argc, char *argv[])
     free(reads_per_reader);
     free(writes_per_writer);
 
-    return 0;
+    return EXIT_SUCCESS;
 }

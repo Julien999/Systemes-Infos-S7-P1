@@ -7,40 +7,40 @@
 #define BUFFER_SIZE 8
 #define TOTAL 131072
 
-static int buffer[BUFFER_SIZE];
-
-volatile int mutex = 0; // TAS lock to manage the unique access to the buffer
-sem_tas_t empty; // Number of available slots 
-sem_tas_t full; // Number of filled slots
+volatile int mutex = 0; // Verrou TAS protégeant l'accès exclusif au tampon
+sem_tas_t empty; // Nombre de cases disponibles
+sem_tas_t full; // Nombre de cases occupées
 int nb_prod;
 int nb_cons;
 
-static int in_index = 0;   // Next index to write
-static int out_index = 0;  // Next index to read
+static int in_index = 0;   // Prochain indice d'écriture
+static int out_index = 0;  // Prochain indice de lecture
 
 void *producer(void* id);
 void *consumer(void* id);
 int quota(int id, int nb);
 
-int main(int argc, char *argv[]) {
-    // Check if we have enough argument for the number of producer and consumer
-    if (argc < 3) {
+int main(int argc, char *argv[])
+{
+    // Vérifie que le nombre d'arguments pour les producteurs et consommateurs est suffisant
+    if (argc < 3)
+    {
         fprintf(stderr, "Missing arguments for the number of producer/consumer\n");
         return EXIT_FAILURE;
     }
-    // Translate the strings we got from the agrument into integers.
+    // Convertit les chaînes des arguments en nombres entiers.
     nb_prod = atoi(argv[1]);
     nb_cons = atoi(argv[2]);
-    if (nb_prod <= 0 || nb_cons <= 0) {
+    if (nb_prod <= 0 || nb_cons <= 0)
+    {
         fprintf(stderr, "The number of threads must be positive\n");
         return EXIT_FAILURE;
     }
-    // Init of the semaphores (the TAS lock is already initialised to 0)
+    // Initialise les sémaphores (le verrou TAS est déjà initialisé à 0)
     sem_tas_init(&empty, BUFFER_SIZE);
     sem_tas_init(&full, 0);
     
-
-    // Creation of the producer and consumer threads and their ids 
+    // Création des threads des producteurs et des consommateurs, ainsi que de leurs identifiants
     pthread_t prod[nb_prod];
     pthread_t cons[nb_cons];
     int prod_id[nb_prod];
@@ -58,48 +58,52 @@ int main(int argc, char *argv[]) {
         pthread_create(&cons[i], NULL, consumer, &cons_id[i]);
     }
 
-    // We wait for the threads to end
+    // Attend la fin des threads
     for (int i = 0; i < nb_prod; i++) pthread_join(prod[i], NULL);
     for (int i = 0; i < nb_cons; i++) pthread_join(cons[i], NULL);
 
     return EXIT_SUCCESS;
 }
 
-void *producer(void* arg) {
+void *producer(void* arg)
+{
     int id = *(int *)arg;
     int n = quota(id, nb_prod);
-    for (int i = 0; i < n; i++) {
-        for (int i = 0; i < 10000; i++); // Simulated work
+    for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < 10000; j++); // Travail simulé
 
-        sem_tas_wait(&empty); // Wait for an available slot
-        tas_lock(&mutex); // Start of the critical section
-        buffer[in_index] = id;
-        in_index = (in_index + 1) % BUFFER_SIZE; // % BUFFER_SIZE to "cycle" on buffer
-        tas_unlock(&mutex); // End of the critical section
-        sem_tas_post(&full); // Free an available slot
+        sem_tas_wait(&empty); // Attend qu'une case soit disponible
+        tas_lock(&mutex); // Début de la section critique
+        in_index = (in_index + 1) % BUFFER_SIZE; // Le modulo fait circuler l'indice dans le tampon
+        tas_unlock(&mutex); // Fin de la section critique
+        sem_tas_post(&full); // Signale qu'une case est occupée
     }
     return NULL;
 }
 
-void *consumer(void* arg) {
+void *consumer(void* arg)
+{
     int id = *(int *)arg;
     int n = quota(id, nb_cons);
-    for (int i = 0; i < n; i++) {
-        sem_tas_wait(&full); // Wait for an used slot to be freed
-        tas_lock(&mutex); // Start of the critical section
-        // int item = buffer[out_index]; The consuer can rad in the critical section
+    for (int i = 0; i < n; i++)
+    {
+        sem_tas_wait(&full); // Attend qu'une case soit occupée
+        tas_lock(&mutex); // Début de la section critique
         out_index = (out_index + 1) % BUFFER_SIZE;
-        tas_unlock(&mutex); // End of the critical section
-        sem_tas_post(&empty); // Free used slot
+        tas_unlock(&mutex); // Fin de la section critique
+        sem_tas_post(&empty); // Signale qu'une case est libre
 
-        for (int i = 0; i < 10000; i++); // Simulated work
+        for (int j = 0; j < 10000; j++); // Travail simulé
     }
     return NULL;
 }
 
-int quota(int id, int nb_thread) {
+int quota(int id, int nb_thread)
+{
     int thread_quota = TOTAL / nb_thread;
-    if (id < TOTAL % nb_thread) { 
+    if (id < TOTAL % nb_thread)
+    {
         thread_quota++;
     }
     return thread_quota;
