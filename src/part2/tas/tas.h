@@ -1,24 +1,37 @@
-#ifndef TAS_H
-#define TAS_H
+#ifndef SEM_TAS_H
+#define SEM_TAS_H
 
-static inline int tas_xchg(volatile int *addr, int val)
+#include "tas.h"
+
+typedef struct {
+    volatile int lock;   // Le verrou tas
+    volatile int value;  // La valeur du count du sémaphore
+} sem_tas_t;
+
+static inline void sem_tas_init(sem_tas_t *sem, int value)
 {
-    __asm__ __volatile__(
-        "xchgl %0, %1"
-        : "+r"(val), "+m"(*addr)
-        :
-        : "memory");
-    return val;
+    sem->lock = 0; // Init à 0 pour dire qu'il est libre
+    sem->value = value;
 }
 
-static inline void tas_lock(volatile int *verrou)
+static inline void sem_tas_wait(sem_tas_t *sem)
 {
-    while (tas_xchg(verrou, 1) != 0);
+    while (1) {
+        tas_lock(&sem->lock);
+        if (sem->value > 0) {
+            sem->value--;
+            tas_unlock(&sem->lock);
+            return;
+        }
+        tas_unlock(&sem->lock); // Rien n'est dispo donc on réessaie
+    }
 }
 
-static inline void tas_unlock(volatile int *verrou)
+static inline void sem_tas_post(sem_tas_t *sem)
 {
-    tas_xchg(verrou, 0);
+    tas_lock(&sem->lock);
+    sem->value++;
+    tas_unlock(&sem->lock);
 }
 
 #endif
