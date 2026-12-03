@@ -6,8 +6,8 @@
 #define TOTAL_READ_COUNT 25400
 #define TOTAL_WRITE_COUNT 6400
 
-sem_tas_t reader_sem;
-sem_tas_t writer_sem;
+sem_tatas_t reader_sem;
+sem_tatas_t writer_sem;
 
 volatile int mutex_readcount = 0;
 volatile int mutex_writecount = 0;
